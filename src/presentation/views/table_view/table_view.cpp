@@ -2,6 +2,7 @@
 #include "SDL3/SDL_keycode.h"
 #include "domain/event.hpp"
 #include "domain/game.hpp"
+#include "domain/game_state.hpp"
 #include "presentation/layout.hpp"
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_init.h>
@@ -32,6 +33,9 @@ namespace presentation {
         }
         if (event.type == SDL_EVENT_KEY_DOWN) {
             return handle_key_down(event.key.key);
+        }
+        if (game_->state() == domain::GameState::WaitingForBets) {
+            betting_hud_.handle_event(event);
         }
         return SDL_APP_CONTINUE;
     }

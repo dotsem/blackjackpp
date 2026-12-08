@@ -21,7 +21,8 @@ namespace presentation {
                 renderer_,
                 SDL_FPoint{
                     .x = card_step - (static_cast<float>(i) * 2.0F * card_sprites_->scale()),
-                    .y = layout::BorderPadding });
+                    .y = layout::BorderPadding,
+                });
         }
     }
 

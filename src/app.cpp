@@ -21,7 +21,9 @@ App::App(std::string_view title, int width, int height)
 
 SDL_AppResult App::handle_event(const SDL_Event& event) {
     try {
-        return current_view_->handle_event(event);
+        SDL_Event converted = event;
+        SDL_ConvertEventToRenderCoordinates(renderer_.get(), &converted);
+        return current_view_->handle_event(converted);
     } catch (const std::exception& e) {
         SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Domain action rejected: %s", e.what());
         return SDL_APP_CONTINUE;

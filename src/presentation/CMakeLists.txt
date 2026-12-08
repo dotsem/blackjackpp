@@ -6,6 +6,7 @@ add_library(presentation STATIC
     views/table_view/round_overlay.cpp
     assets/texture_manager.cpp
     components/text/text.cpp
+    components/button/button.cpp
 )
 
 target_include_directories(presentation PUBLIC ${CMAKE_SOURCE_DIR}/src)
