@@ -1,0 +1,10 @@
+{
+  "extends": ["config:recommended"],
+  "customManagers": [{
+    "customType": "regex",
+    "managerFilePatterns": ["/CMakeLists\\.txt$/"],
+    "matchStrings": ["GIT_REPOSITORY\\s+https://github\\.com/(?<depName>[^\\s.]+/[^\\s.]+?)(?:\\.git)?\\s+GIT_TAG\\s+(?<currentValue>\\S+)"],
+    "datasourceTemplate": "github-tags",
+    "extractVersionTemplate": "^(?:release-|v)?(?<version>.+)$"
+  }]
+}
