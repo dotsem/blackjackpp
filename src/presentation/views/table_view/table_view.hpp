@@ -4,11 +4,12 @@
 #include "presentation/assets/card_sprite_sheet.hpp"
 #include "presentation/assets/font_manager.hpp"
 #include "presentation/assets/texture_manager.hpp"
-#include "presentation/views/table_view/betting_hud.hpp"
+#include "presentation/views/table_view/bet_controls.hpp"
 #include "presentation/views/table_view/hand_view.hpp"
 #include "presentation/views/table_view/player_hand_view.hpp"
 #include "presentation/views/table_view/round_overlay.hpp"
 #include "presentation/views/table_view/table_background.hpp"
+#include "presentation/views/table_view/table_hud.hpp"
 #include "presentation/views/view.hpp"
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_init.h>
@@ -43,7 +44,8 @@ namespace presentation {
         TableBackground background_;
         HandView dealer_hand_view_;
         PlayerHandView player_hand_view_;
-        BettingHud betting_hud_;
+        TableHud table_hud_;
+        BetControls bet_controls_;
         RoundOverlay round_overlay_;
 
         int temp_bet_amount_{ MIN_BET };

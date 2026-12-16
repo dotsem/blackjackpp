@@ -2,7 +2,8 @@ add_library(presentation STATIC
     views/table_view/table_view.cpp
     views/table_view/table_background.cpp
     views/table_view/hand_view.cpp
-    views/table_view/betting_hud.cpp
+    views/table_view/table_hud.cpp
+    views/table_view/bet_controls.cpp
     views/table_view/round_overlay.cpp
     assets/texture_manager.cpp
     components/text/text.cpp
