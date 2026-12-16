@@ -4,21 +4,24 @@
 #include "presentation/components/button/button.hpp"
 #include "presentation/components/text/text.hpp"
 #include <SDL3/SDL_render.h>
+#include <cstdint>
+#include <optional>
 #include <string>
 
 namespace presentation {
 
+    enum class BetAction : std::uint8_t {
+        Decrease,
+        Increase,
+        Play
+    };
+
     class BettingHud {
     public:
-        struct Actions {
-            Button::Callback on_decrease;
-            Button::Callback on_increase;
-            Button::Callback on_play;
-        };
+        BettingHud(SDL_Renderer* renderer, FontManager& fonts);
 
-        BettingHud(SDL_Renderer* renderer, FontManager& fonts, Actions actions);
-
-        void handle_event(const SDL_Event& event);
+        /// Returns the action of the button the event clicked, if any.
+        std::optional<BetAction> handle_event(const SDL_Event& event);
         void render();
         void set_balance(int chips, int current_bet = 0);
         void set_prompt(std::string prompt);

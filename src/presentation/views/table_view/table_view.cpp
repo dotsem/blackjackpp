@@ -19,19 +19,7 @@ namespace presentation {
         , background_(renderer_, card_sprites_)
         , dealer_hand_view_(renderer_, fonts, card_sprites_, ScorePlacement::Below)
         , player_hand_view_(renderer_, fonts, card_sprites_)
-        , betting_hud_(renderer_, fonts, BettingHud::Actions{
-                                             .on_decrease = [this] {
-                                                 adjust_bet(-BET_STEP);
-                                             },
-                                             .on_increase = [this] {
-                                                 adjust_bet(BET_STEP);
-                                             },
-                                             .on_play = [this] {
-                                                 if (game_->state() == domain::GameState::WaitingForBets && game_->can_place_bet(temp_bet_amount_)) {
-                                                     game_->start_round(temp_bet_amount_);
-                                                 }
-                                             },
-                                         })
+        , betting_hud_(renderer_, fonts)
         , round_overlay_(renderer_, fonts) {
         card_sprites_.set_scale(CARD_SCALE);
         betting_hud_.set_balance(game_->player().chips(), game_->total_bet());
@@ -47,7 +35,9 @@ namespace presentation {
             return handle_key_down(event.key.key);
         }
         if (game_->state() == domain::GameState::WaitingForBets) {
-            betting_hud_.handle_event(event);
+            if (const auto action = betting_hud_.handle_event(event)) {
+                apply_bet_action(*action);
+            }
         }
         return SDL_APP_CONTINUE;
     }
@@ -79,20 +69,34 @@ namespace presentation {
                 }
                 break;
             case SDLK_B:
-                if (game_->state() == domain::GameState::WaitingForBets && game_->can_place_bet(temp_bet_amount_)) {
-                    game_->start_round(temp_bet_amount_);
-                }
+                apply_bet_action(BetAction::Play);
                 break;
             case SDLK_UP:
-                adjust_bet(BET_STEP);
+                apply_bet_action(BetAction::Increase);
                 break;
             case SDLK_DOWN:
-                adjust_bet(-BET_STEP);
+                apply_bet_action(BetAction::Decrease);
                 break;
             default:
                 break;
         }
         return SDL_APP_CONTINUE;
+    }
+
+    void TableView::apply_bet_action(BetAction action) {
+        switch (action) {
+            case BetAction::Decrease:
+                adjust_bet(-BET_STEP);
+                break;
+            case BetAction::Increase:
+                adjust_bet(BET_STEP);
+                break;
+            case BetAction::Play:
+                if (game_->state() == domain::GameState::WaitingForBets && game_->can_place_bet(temp_bet_amount_)) {
+                    game_->start_round(temp_bet_amount_);
+                }
+                break;
+        }
     }
 
     void TableView::adjust_bet(int delta) {

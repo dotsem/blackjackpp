@@ -54,6 +54,7 @@ namespace presentation {
         void on_round_over(const domain::RoundOverEvent& event);
 
         SDL_AppResult handle_key_down(SDL_Keycode key);
+        void apply_bet_action(BetAction action);
         void adjust_bet(int delta);
     };
 
