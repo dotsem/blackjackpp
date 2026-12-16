@@ -19,11 +19,12 @@ namespace presentation {
         , background_(renderer_, card_sprites_)
         , dealer_hand_view_(renderer_, fonts, card_sprites_, ScorePlacement::Below)
         , player_hand_view_(renderer_, fonts, card_sprites_)
-        , betting_hud_(renderer_, fonts)
+        , table_hud_(renderer_, fonts)
+        , bet_controls_(renderer_, fonts)
         , round_overlay_(renderer_, fonts) {
         card_sprites_.set_scale(CARD_SCALE);
-        betting_hud_.set_balance(game_->player().chips(), game_->total_bet());
-        betting_hud_.set_prompt(std::format("Play Blackjack! (B: Bet {})", temp_bet_amount_));
+        table_hud_.set_balance(game_->player().chips(), game_->total_bet());
+        table_hud_.set_prompt(std::format("Play Blackjack! (B: Bet {})", temp_bet_amount_));
         poll_game_events();
     }
 
@@ -35,7 +36,9 @@ namespace presentation {
             return handle_key_down(event.key.key);
         }
         if (game_->state() == domain::GameState::WaitingForBets) {
-            betting_hud_.handle_event(event);
+            if (const auto action = bet_controls_.handle_event(event)) {
+                apply_bet_action(*action);
+            }
         }
         return SDL_APP_CONTINUE;
     }
@@ -67,15 +70,13 @@ namespace presentation {
                 }
                 break;
             case SDLK_B:
-                if (game_->state() == domain::GameState::WaitingForBets && game_->can_place_bet(temp_bet_amount_)) {
-                    game_->start_round(temp_bet_amount_);
-                }
+                apply_bet_action(BetAction::Play);
                 break;
             case SDLK_UP:
-                adjust_bet(BET_STEP);
+                apply_bet_action(BetAction::Increase);
                 break;
             case SDLK_DOWN:
-                adjust_bet(-BET_STEP);
+                apply_bet_action(BetAction::Decrease);
                 break;
             default:
                 break;
@@ -83,11 +84,27 @@ namespace presentation {
         return SDL_APP_CONTINUE;
     }
 
+    void TableView::apply_bet_action(BetAction action) {
+        switch (action) {
+            case BetAction::Decrease:
+                adjust_bet(-BET_STEP);
+                break;
+            case BetAction::Increase:
+                adjust_bet(BET_STEP);
+                break;
+            case BetAction::Play:
+                if (game_->state() == domain::GameState::WaitingForBets && game_->can_place_bet(temp_bet_amount_)) {
+                    game_->start_round(temp_bet_amount_);
+                }
+                break;
+        }
+    }
+
     void TableView::adjust_bet(int delta) {
         const int new_bet = temp_bet_amount_ + delta;
         if (new_bet >= MIN_BET && game_->can_place_bet(new_bet)) {
             temp_bet_amount_ = new_bet;
-            betting_hud_.set_prompt(std::format("Play Blackjack! (B: Bet {})", temp_bet_amount_));
+            table_hud_.set_prompt(std::format("Play Blackjack! (B: Bet {})", temp_bet_amount_));
         }
     }
 
@@ -109,7 +126,10 @@ namespace presentation {
         if (game_->state() == domain::GameState::RoundOver) {
             round_overlay_.render();
         } else {
-            betting_hud_.render();
+            table_hud_.render();
+            if (game_->state() == domain::GameState::WaitingForBets) {
+                bet_controls_.render();
+            }
         }
 
         SDL_RenderPresent(renderer_);
@@ -132,11 +152,11 @@ namespace presentation {
     void TableView::on_state_changed(const domain::GameStateChangedEvent& event) {
         switch (event.new_state) {
             case domain::GameState::WaitingForBets:
-                betting_hud_.set_balance(game_->player().chips(), game_->total_bet());
+                table_hud_.set_balance(game_->player().chips(), game_->total_bet());
                 if (game_->player().chips() < MIN_BET) {
-                    betting_hud_.set_prompt("You lost all your money! Restart your computer to play again.");
+                    table_hud_.set_prompt("You lost all your money! Restart your computer to play again.");
                 } else {
-                    betting_hud_.set_prompt(std::format("Play Blackjack! (B: Bet {})", temp_bet_amount_));
+                    table_hud_.set_prompt(std::format("Play Blackjack! (B: Bet {})", temp_bet_amount_));
                 }
                 dealer_hand_view_.clear_score();
                 player_hand_view_.clear_scores();
@@ -146,17 +166,17 @@ namespace presentation {
             case domain::GameState::RoundOver:
                 break;
             case domain::GameState::PlayerTurn:
-                betting_hud_.set_prompt("Hit (SPACE) Or Stand (ENTER)");
+                table_hud_.set_prompt("Hit (SPACE) Or Stand (ENTER)");
                 break;
             case domain::GameState::DealerTurn:
-                betting_hud_.set_prompt("Dealer's Turn...");
+                table_hud_.set_prompt("Dealer's Turn...");
                 break;
         }
     }
 
     void TableView::on_round_over(const domain::RoundOverEvent& event) {
         temp_bet_amount_ = MIN_BET;
-        betting_hud_.set_balance(event.final_chips, 0);
+        table_hud_.set_balance(event.final_chips, 0);
         round_overlay_.show(
             game_->round_summary(),
             event.final_chips,
@@ -172,7 +192,7 @@ namespace presentation {
         } else if (std::get_if<domain::DeckReshuffledEvent>(&event) != nullptr) {
             // TODO: handle shoe reshuffle notification
         } else if (const auto* e = std::get_if<domain::BetPlacedEvent>(&event)) {
-            betting_hud_.set_balance(e->remaining_chips, e->total_bet);
+            table_hud_.set_balance(e->remaining_chips, e->total_bet);
         } else if (std::get_if<domain::RoundStartedEvent>(&event) != nullptr) {
             dealer_hand_view_.clear_score();
             player_hand_view_.clear_scores();
@@ -189,15 +209,15 @@ namespace presentation {
             player_hand_view_.set_score(game_->player().active_hand_index(),
                 std::format("{}", game_->player().active_hand().hand.value()));
         } else if (const auto* e = std::get_if<domain::HandSplitEvent>(&event)) {
-            betting_hud_.set_balance(e->remaining_chips, game_->total_bet());
+            table_hud_.set_balance(e->remaining_chips, game_->total_bet());
             player_hand_view_.set_score(game_->player().active_hand_index(),
                 std::format("{}", game_->player().active_hand().hand.value()));
         } else if (const auto* e = std::get_if<domain::HandDoubledDownEvent>(&event)) {
-            betting_hud_.set_balance(e->remaining_chips, game_->total_bet());
+            table_hud_.set_balance(e->remaining_chips, game_->total_bet());
             player_hand_view_.set_score(game_->player().active_hand_index(),
                 std::format("{}", game_->player().active_hand().hand.value()));
         } else if (std::get_if<domain::DealerTurnStartedEvent>(&event) != nullptr) {
-            betting_hud_.set_prompt("Dealer's Turn...");
+            table_hud_.set_prompt("Dealer's Turn...");
         } else if (std::get_if<domain::HoleCardRevealedEvent>(&event) != nullptr) {
             dealer_hand_view_.set_score(std::format("{}", game_->dealer().hand().value(true)));
         } else if (const auto* e = std::get_if<domain::RoundOverEvent>(&event)) {

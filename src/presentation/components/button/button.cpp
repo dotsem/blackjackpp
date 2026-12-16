@@ -15,26 +15,25 @@ namespace presentation {
                     on_hover_();
                 }
             }
-            return is_hovered_;
+            return false;
         }
 
         if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT) {
             const SDL_FPoint mouse{ .x = event.button.x, .y = event.button.y };
-            if (SDL_PointInRectFloat(&mouse, &rect_)) {
-                is_pressed_ = true;
-                return true;
-            }
+            is_pressed_ = SDL_PointInRectFloat(&mouse, &rect_);
+            return false;
         }
 
-        if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_LEFT) {
-            if (is_pressed_) {
-                is_pressed_ = false;
-                const SDL_FPoint mouse{ .x = event.button.x, .y = event.button.y };
-                if (SDL_PointInRectFloat(&mouse, &rect_) && on_press_) {
-                    on_press_();
-                }
-                return true;
+        if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_LEFT && is_pressed_) {
+            is_pressed_ = false;
+            const SDL_FPoint mouse{ .x = event.button.x, .y = event.button.y };
+            if (!SDL_PointInRectFloat(&mouse, &rect_)) {
+                return false;
             }
+            if (on_press_) {
+                on_press_();
+            }
+            return true;
         }
 
         return false;
