@@ -3,7 +3,6 @@
 #include "presentation/components/button/button.hpp"
 #include "presentation/layout.hpp"
 #include <format>
-#include <iostream>
 
 namespace presentation {
 
@@ -13,7 +12,7 @@ namespace presentation {
         constexpr float YOffset = layout::TableCenterY + 50.0F;
     }
 
-    BettingHud::BettingHud(SDL_Renderer* renderer, FontManager& fonts)
+    BettingHud::BettingHud(SDL_Renderer* renderer, FontManager& fonts, Actions actions)
         : renderer_(renderer)
         , fonts_(fonts)
         , balance_label_(renderer, fonts.lg(), "", color::Color{ 255, 255, 255, 255 })
@@ -21,17 +20,11 @@ namespace presentation {
         , decrease_bet_button_(renderer, SDL_FRect{ .x = layout::TableCenterX - 380.0F, .y = YOffset, .w = 200.0F, .h = 50.0F }, color::Red)
         , increase_bet_button_(renderer, SDL_FRect{ .x = layout::TableCenterX + 180.0F, .y = YOffset, .w = 200.0F, .h = 50.0F }, color::Red)
         , play_button_(renderer, SDL_FRect{ .x = layout::centerXInWindow(300.0F), .y = YOffset, .w = 300.0F, .h = 75.0F }, color::Red) {
-        decrease_bet_button_.with_text(fonts_.lg(), color::White, "Decrease Bet").on_press([] {
-            std::cout << "decrease bet pressed!" << '\n';
-        });
+        decrease_bet_button_.with_text(fonts_.lg(), color::White, "Decrease Bet").on_press(std::move(actions.on_decrease));
 
-        increase_bet_button_.with_text(fonts_.lg(), color::White, "Increase Bet").on_press([] {
-            std::cout << "increase bet pressed!" << '\n';
-        });
+        increase_bet_button_.with_text(fonts_.lg(), color::White, "Increase Bet").on_press(std::move(actions.on_increase));
 
-        play_button_.with_text(fonts_.xl(), color::White, "Play").on_press([] {
-            std::cout << "play pressed!" << '\n';
-        });
+        play_button_.with_text(fonts_.xl(), color::White, "Play").on_press(std::move(actions.on_play));
     }
 
     void BettingHud::handle_event(const SDL_Event& event) {

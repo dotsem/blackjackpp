@@ -10,7 +10,13 @@ namespace presentation {
 
     class BettingHud {
     public:
-        BettingHud(SDL_Renderer* renderer, FontManager& fonts);
+        struct Actions {
+            Button::Callback on_decrease;
+            Button::Callback on_increase;
+            Button::Callback on_play;
+        };
+
+        BettingHud(SDL_Renderer* renderer, FontManager& fonts, Actions actions);
 
         void handle_event(const SDL_Event& event);
         void render();

@@ -19,7 +19,19 @@ namespace presentation {
         , background_(renderer_, card_sprites_)
         , dealer_hand_view_(renderer_, fonts, card_sprites_, ScorePlacement::Below)
         , player_hand_view_(renderer_, fonts, card_sprites_)
-        , betting_hud_(renderer_, fonts)
+        , betting_hud_(renderer_, fonts, BettingHud::Actions{
+                                             .on_decrease = [this] {
+                                                 adjust_bet(-BET_STEP);
+                                             },
+                                             .on_increase = [this] {
+                                                 adjust_bet(BET_STEP);
+                                             },
+                                             .on_play = [this] {
+                                                 if (game_->state() == domain::GameState::WaitingForBets && game_->can_place_bet(temp_bet_amount_)) {
+                                                     game_->start_round(temp_bet_amount_);
+                                                 }
+                                             },
+                                         })
         , round_overlay_(renderer_, fonts) {
         card_sprites_.set_scale(CARD_SCALE);
         betting_hud_.set_balance(game_->player().chips(), game_->total_bet());
