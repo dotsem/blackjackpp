@@ -23,7 +23,9 @@ namespace presentation {
         FontManager& fonts_;
         Text balance_label_;
         Text action_prompt_label_;
-        Button test_button_;
+        Button increase_bet_button_;
+        Button decrease_bet_button_;
+        Button play_button_;
     };
 
 } // namespace presentation
