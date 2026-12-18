@@ -9,6 +9,7 @@
 #include "presentation/views/table_view/player_hand_view.hpp"
 #include "presentation/views/table_view/round_overlay.hpp"
 #include "presentation/views/table_view/table_background.hpp"
+#include "presentation/views/table_view/table_display.hpp"
 #include "presentation/views/table_view/table_hud.hpp"
 #include "presentation/views/view.hpp"
 #include <SDL3/SDL_events.h>
@@ -19,8 +20,6 @@ namespace presentation {
     class TableView : public View {
     public:
         static constexpr float CARD_SCALE = 4.0F;
-        static constexpr int BET_STEP = 25;
-        static constexpr int MIN_BET = 50;
 
         TableView(SDL_Renderer* renderer, TextureManager& textures, FontManager& fonts, domain::Game* game);
         ~TableView() override = default;
@@ -48,12 +47,10 @@ namespace presentation {
         BetControls bet_controls_;
         RoundOverlay round_overlay_;
 
-        int temp_bet_amount_{ MIN_BET };
+        TableDisplay display_;
+        int temp_bet_amount_{ MinBet };
 
         void poll_game_events();
-        void apply_event(const domain::GameEvent& event);
-        void on_state_changed(const domain::GameStateChangedEvent& event);
-        void on_round_over(const domain::RoundOverEvent& event);
 
         SDL_AppResult handle_key_down(SDL_Keycode key);
         void apply_bet_action(BetAction action);

@@ -202,10 +202,17 @@ namespace domain {
         round_summary_ = RoundSummary{ .total_bet = bet_sum, .total_payout = win_sum };
         set_state(GameState::RoundOver);
 
+        std::vector<HandOutcome> outcomes;
+        outcomes.reserve(player_.hand_count());
+        for (const auto& hand : player_.hands()) {
+            outcomes.push_back(hand.outcome);
+        }
+
         events_.emplace_back(RoundOverEvent{
             .total_payout = win_sum,
             .final_chips = player_.chips(),
             .summary = std::string(round_summary_.outcome_string()),
+            .hand_outcomes = std::move(outcomes),
         });
     }
 
