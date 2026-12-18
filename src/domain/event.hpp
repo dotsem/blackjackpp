@@ -2,6 +2,7 @@
 
 #include "card.hpp"
 #include "game_state.hpp"
+#include "player.hpp"
 #include <cstddef>
 #include <string>
 #include <variant>
@@ -76,6 +77,7 @@ namespace domain {
         int total_payout{ 0 };
         int final_chips{ 0 };
         std::string summary;
+        std::vector<HandOutcome> hand_outcomes;
     };
 
     using GameEvent =

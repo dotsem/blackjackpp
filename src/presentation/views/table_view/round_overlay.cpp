@@ -24,9 +24,4 @@ namespace presentation {
         outcome_label_.set_text(std::string(outcome));
     }
 
-    void RoundOverlay::clear() {
-        summary_label_.set_text("");
-        outcome_label_.set_text("");
-    }
-
 } // namespace presentation

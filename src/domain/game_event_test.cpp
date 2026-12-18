@@ -104,6 +104,28 @@ TEST(GameEventTest, finish_round_emits_round_over_event) {
     EXPECT_TRUE(round_over_event_found);
 }
 
+TEST(GameEventTest, round_over_event_carries_every_hand_outcome) {
+    Game game = test_helpers::create_game();
+    game.start_round(100);
+    game.set_state(GameState::DealerTurn);
+    game.deal_dealer_cards();
+    game.finish_round();
+
+    const RoundOverEvent* round_over = nullptr;
+    const auto events = game.poll_events();
+    for (const auto& event : events) {
+        if (const auto* e = std::get_if<RoundOverEvent>(&event)) {
+            round_over = e;
+        }
+    }
+    ASSERT_NE(round_over, nullptr);
+    ASSERT_EQ(round_over->hand_outcomes.size(), game.player().hands().size());
+    for (size_t i = 0; i < round_over->hand_outcomes.size(); ++i) {
+        EXPECT_EQ(round_over->hand_outcomes[i], game.player().hands()[i].outcome);
+        EXPECT_NE(round_over->hand_outcomes[i], HandOutcome::Pending);
+    }
+}
+
 TEST(GameEventTest, poll_events_drains_events) {
     Game game = test_helpers::create_game();
     game.start_round(100);
