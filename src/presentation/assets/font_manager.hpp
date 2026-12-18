@@ -13,7 +13,6 @@ namespace presentation {
         lg,
         xl,
         xxl,
-        xxxl,
         count,
     };
 
@@ -21,13 +20,12 @@ namespace presentation {
     public:
         explicit FontManager(const std::string& font_path)
             : fonts_{
-                sdl::Font(font_path, 16.0F),
-                sdl::Font(font_path, 20.0F),
                 sdl::Font(font_path, 28.0F),
                 sdl::Font(font_path, 36.0F),
-                sdl::Font(font_path, 60.0F),
-                sdl::Font(font_path, 80.0F),
-                sdl::Font(font_path, 96.0F)
+                sdl::Font(font_path, 48.0F),
+                sdl::Font(font_path, 56.0F),
+                sdl::Font(font_path, 96.0F),
+                sdl::Font(font_path, 128.0F),
             } {
         }
 
@@ -61,10 +59,6 @@ namespace presentation {
 
         [[nodiscard]] const sdl::Font& xxl() const noexcept {
             return get(FontSize::xxl);
-        }
-
-        [[nodiscard]] const sdl::Font& xxxl() const noexcept {
-            return get(FontSize::xxxl);
         }
 
     private:

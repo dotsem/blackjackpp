@@ -6,8 +6,8 @@
 namespace presentation {
 
     TableHud::TableHud(SDL_Renderer* renderer, FontManager& fonts)
-        : balance_label_(renderer, fonts.lg(), "", color::Color{ 255, 255, 255, 255 })
-        , action_prompt_label_(renderer, fonts.xxxl(), "", color::Color{ 255, 255, 255, 255 }) {
+        : balance_label_(renderer, fonts.md(), "", color::Color{ 255, 255, 255, 255 })
+        , action_prompt_label_(renderer, fonts.xxl(), "", color::Color{ 255, 255, 255, 255 }) {
     }
 
     void TableHud::render() {

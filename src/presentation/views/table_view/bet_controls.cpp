@@ -12,9 +12,9 @@ namespace presentation {
         : decrease_bet_button_(renderer, SDL_FRect{ .x = layout::TableCenterX - 380.0F, .y = YOffset, .w = 200.0F, .h = 50.0F }, color::Red)
         , increase_bet_button_(renderer, SDL_FRect{ .x = layout::TableCenterX + 180.0F, .y = YOffset, .w = 200.0F, .h = 50.0F }, color::Red)
         , play_button_(renderer, SDL_FRect{ .x = layout::centerXInWindow(300.0F), .y = YOffset, .w = 300.0F, .h = 75.0F }, color::Red) {
-        decrease_bet_button_.with_text(fonts.lg(), color::White, "Decrease Bet");
-        increase_bet_button_.with_text(fonts.lg(), color::White, "Increase Bet");
-        play_button_.with_text(fonts.xl(), color::White, "Play");
+        decrease_bet_button_.with_text(fonts.sm(), color::White, "Decrease Bet");
+        increase_bet_button_.with_text(fonts.sm(), color::White, "Increase Bet");
+        play_button_.with_text(fonts.lg(), color::White, "Play");
     }
 
     std::optional<BetAction> BetControls::handle_event(const SDL_Event& event) {

@@ -6,7 +6,7 @@ namespace presentation {
     HandView::HandView(SDL_Renderer* renderer, FontManager& fonts, CardSpriteSheet& card_sprites, ScorePlacement placement)
         : renderer_(renderer)
         , card_sprites_(&card_sprites)
-        , score_label_(renderer_, fonts.lg(), "", color::Color{ 255, 255, 255, 255 })
+        , score_label_(renderer_, fonts.md(), "", color::Color{ 255, 255, 255, 255 })
         , placement_(placement) {
     }
 
