@@ -1,5 +1,6 @@
 #pragma once
 
+#include "SDL_fur_coat/cursor.hpp"
 #include "presentation/color.hpp"
 #include "presentation/components/text/text.hpp"
 #include <functional>
@@ -117,5 +118,7 @@ namespace presentation {
 
         Callback on_hover_;
         Callback on_press_;
+
+        sdl::Cursor pointer_cursor_{ sdl::CursorType::Pointer };
     };
 }

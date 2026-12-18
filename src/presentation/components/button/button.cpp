@@ -1,18 +1,26 @@
 
 
 #include "button.hpp"
+#include "SDL3/SDL_mouse.h"
 #include "SDL3/SDL_rect.h"
 #include "SDL3/SDL_render.h"
+#include "SDL_fur_coat/cursor.hpp"
 
 namespace presentation {
+
     bool Button::handle_event(const SDL_Event& event) {
         if (event.type == SDL_EVENT_MOUSE_MOTION) {
             const SDL_FPoint mouse{ .x = event.motion.x, .y = event.motion.y };
             const bool hovered = SDL_PointInRectFloat(&mouse, &rect_);
             if (hovered != is_hovered_) {
                 is_hovered_ = hovered;
-                if (is_hovered_ && on_hover_) {
-                    on_hover_();
+                if (is_hovered_) {
+                    SDL_SetCursor(pointer_cursor_.get());
+                    if (on_hover_) {
+                        on_hover_();
+                    }
+                } else {
+                    SDL_SetCursor(SDL_GetDefaultCursor());
                 }
             }
             return false;
