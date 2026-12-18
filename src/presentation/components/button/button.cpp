@@ -31,13 +31,13 @@ namespace presentation {
             return false;
         }
 
-        if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT) {
+        if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT && !is_disabled_) {
             const SDL_FPoint mouse{ .x = event.button.x, .y = event.button.y };
             is_pressed_ = SDL_PointInRectFloat(&mouse, &rect_);
             return false;
         }
 
-        if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_LEFT && is_pressed_) {
+        if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_LEFT && is_pressed_ && !is_disabled_) {
             is_pressed_ = false;
             const SDL_FPoint mouse{ .x = event.button.x, .y = event.button.y };
             if (!SDL_PointInRectFloat(&mouse, &rect_)) {
