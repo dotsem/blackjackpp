@@ -17,6 +17,9 @@ App::App(std::string_view title, int width, int height)
     , current_view_(new presentation::TableView(renderer_.get(), textures_, fonts_, &game_))
     , last_ticks_(SDL_GetTicksNS()) {
     SDL_SetRenderLogicalPresentation(renderer_.get(), width, height, SDL_LOGICAL_PRESENTATION_LETTERBOX);
+    if (!SDL_SetRenderVSync(renderer_.get(), 1)) {
+        SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "VSync unavailable: %s", SDL_GetError());
+    }
 }
 
 SDL_AppResult App::handle_event(const SDL_Event& event) {
