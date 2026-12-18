@@ -14,7 +14,6 @@ namespace presentation {
 
         void render();
         void show(const domain::RoundSummary& summary, int current_chips, std::string_view outcome);
-        void clear();
 
     private:
         Text summary_label_;

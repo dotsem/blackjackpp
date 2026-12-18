@@ -1,5 +1,6 @@
 #include "presentation/views/table_view/hand_view.hpp"
 #include <cstddef>
+#include <string>
 
 namespace presentation {
 
@@ -34,9 +35,7 @@ namespace presentation {
             }
         }
 
-        if (score_label_.text().empty()) {
-            return;
-        }
+        score_label_.set_text(std::to_string(hand.value(true)));
 
         float score_y = 0.0F;
         if (placement_ == ScorePlacement::Below) {
@@ -46,14 +45,6 @@ namespace presentation {
         }
 
         score_label_.render(start_x, score_y);
-    }
-
-    void HandView::set_score(std::string score_text) {
-        score_label_.set_text(std::move(score_text));
-    }
-
-    void HandView::clear_score() {
-        score_label_.set_text("");
     }
 
 } // namespace presentation
