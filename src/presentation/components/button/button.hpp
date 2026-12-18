@@ -104,6 +104,22 @@ namespace presentation {
             return std::forward<Self>(self);
         }
 
+        template<typename Self>
+        Self&& disable(this Self&& self) {
+            self.is_disabled_ = true;
+            self.is_pressed_ = false;
+            if (self.is_hovered_) {
+                SDL_SetCursor(self.disabled_cursor_.get());
+            }
+            return std::forward<Self>(self);
+        }
+
+        template<typename Self>
+        Self&& enable(this Self&& self) {
+            self.is_disabled_ = false;
+            return std::forward<Self>(self);
+        }
+
         bool handle_event(const SDL_Event& event);
         void render() const;
 
@@ -115,10 +131,14 @@ namespace presentation {
         std::optional<Text> label_;
         bool is_hovered_ = false;
         bool is_pressed_ = false;
+        bool is_disabled_ = false;
 
         Callback on_hover_;
         Callback on_press_;
 
         sdl::Cursor pointer_cursor_{ sdl::CursorType::Pointer };
+        sdl::Cursor disabled_cursor_{ sdl::CursorType::No };
+
+        [[nodiscard]] color::Color current_color() const;
     };
 }

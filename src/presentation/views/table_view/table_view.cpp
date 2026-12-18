@@ -26,6 +26,7 @@ namespace presentation {
         table_hud_.set_balance(game_->player().chips(), game_->total_bet());
         table_hud_.set_prompt(std::format("Play Blackjack! (B: Bet {})", temp_bet_amount_));
         poll_game_events();
+        refresh_bet_controls();
     }
 
     SDL_AppResult TableView::handle_event(const SDL_Event& event) {
@@ -101,11 +102,22 @@ namespace presentation {
     }
 
     void TableView::adjust_bet(int delta) {
-        const int new_bet = temp_bet_amount_ + delta;
-        if (new_bet >= MIN_BET && game_->can_place_bet(new_bet)) {
-            temp_bet_amount_ = new_bet;
+        if (can_adjust_bet(delta)) {
+            temp_bet_amount_ += delta;
             table_hud_.set_prompt(std::format("Play Blackjack! (B: Bet {})", temp_bet_amount_));
+            refresh_bet_controls();
         }
+    }
+
+    bool TableView::can_adjust_bet(int delta) const {
+        const int new_bet = temp_bet_amount_ + delta;
+        return new_bet >= MIN_BET && game_->can_place_bet(new_bet);
+    }
+
+    void TableView::refresh_bet_controls() {
+        bet_controls_.set_enabled(BetAction::Decrease, can_adjust_bet(-BET_STEP));
+        bet_controls_.set_enabled(BetAction::Increase, can_adjust_bet(BET_STEP));
+        bet_controls_.set_enabled(BetAction::Play, game_->can_place_bet(temp_bet_amount_));
     }
 
     SDL_AppResult TableView::tick(float dt) {
@@ -161,6 +173,7 @@ namespace presentation {
                 dealer_hand_view_.clear_score();
                 player_hand_view_.clear_scores();
                 round_overlay_.clear();
+                refresh_bet_controls();
                 break;
             case domain::GameState::Dealing:
             case domain::GameState::RoundOver:

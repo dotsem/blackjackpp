@@ -30,6 +30,26 @@ namespace presentation {
         return std::nullopt;
     }
 
+    void BetControls::set_enabled(BetAction action, bool enabled) {
+        Button* button = nullptr;
+        switch (action) {
+            case BetAction::Decrease:
+                button = &decrease_bet_button_;
+                break;
+            case BetAction::Increase:
+                button = &increase_bet_button_;
+                break;
+            case BetAction::Play:
+                button = &play_button_;
+                break;
+        }
+        if (enabled) {
+            button->enable();
+        } else {
+            button->disable();
+        }
+    }
+
     void BetControls::render() const {
         decrease_bet_button_.render();
         increase_bet_button_.render();

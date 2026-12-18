@@ -9,15 +9,20 @@
 namespace presentation {
 
     bool Button::handle_event(const SDL_Event& event) {
+        // TODO: near cognitive threshold, refactor once exceeded
         if (event.type == SDL_EVENT_MOUSE_MOTION) {
             const SDL_FPoint mouse{ .x = event.motion.x, .y = event.motion.y };
             const bool hovered = SDL_PointInRectFloat(&mouse, &rect_);
             if (hovered != is_hovered_) {
                 is_hovered_ = hovered;
                 if (is_hovered_) {
-                    SDL_SetCursor(pointer_cursor_.get());
-                    if (on_hover_) {
-                        on_hover_();
+                    if (is_disabled_) {
+                        SDL_SetCursor(disabled_cursor_.get());
+                    } else {
+                        SDL_SetCursor(pointer_cursor_.get());
+                        if (on_hover_) {
+                            on_hover_();
+                        }
                     }
                 } else {
                     SDL_SetCursor(SDL_GetDefaultCursor());
@@ -48,7 +53,7 @@ namespace presentation {
     }
 
     void Button::render() const {
-        const color::Color color_ = is_hovered_ ? hover_color_ : bg_color_;
+        const color::Color color_ = current_color();
 
         SDL_SetRenderDrawColor(renderer_, color_.r, color_.g, color_.b, color_.a);
         // TODO: square corners, use SDL_RenderTexture9Grid when polishing visuals
@@ -58,4 +63,15 @@ namespace presentation {
             label_->render(rect_.x + (rect_.w / 2.0F), rect_.y + (rect_.h / 2.0F), layout::Anchor::Center);
         }
     }
+
+    color::Color Button::current_color() const {
+        if (is_disabled_) {
+            return color::Gray;
+        }
+        if (is_hovered_) {
+            return hover_color_;
+        }
+        return bg_color_;
+    }
+
 }

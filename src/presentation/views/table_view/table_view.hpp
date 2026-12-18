@@ -58,6 +58,8 @@ namespace presentation {
         SDL_AppResult handle_key_down(SDL_Keycode key);
         void apply_bet_action(BetAction action);
         void adjust_bet(int delta);
+        [[nodiscard]] bool can_adjust_bet(int delta) const;
+        void refresh_bet_controls();
     };
 
 } // namespace presentation

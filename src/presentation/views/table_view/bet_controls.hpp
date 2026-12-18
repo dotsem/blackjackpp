@@ -11,7 +11,7 @@ namespace presentation {
     enum class BetAction : std::uint8_t {
         Decrease,
         Increase,
-        Play
+        Play,
     };
 
     class BetControls {
@@ -21,6 +21,8 @@ namespace presentation {
         /// Returns the action of the button the event clicked, if any.
         std::optional<BetAction> handle_event(const SDL_Event& event);
         void render() const;
+        void set_enabled(BetAction action, bool enabled);
+        [[nodiscard]] bool is_enabled(BetAction action) const;
 
     private:
         Button decrease_bet_button_;

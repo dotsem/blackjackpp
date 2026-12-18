@@ -62,4 +62,32 @@ namespace {
         button.handle_event(mouse_button(SDL_EVENT_MOUSE_BUTTON_UP, Inside, Inside));
         EXPECT_TRUE(pressed);
     }
+
+    TEST(ButtonTest, DisabledButtonIgnoresClick) {
+        bool pressed = false;
+        auto button = make_button();
+        button.on_press([&pressed] {
+            pressed = true;
+        });
+        button.disable();
+        button.handle_event(mouse_button(SDL_EVENT_MOUSE_BUTTON_DOWN, Inside, Inside));
+        EXPECT_FALSE(button.handle_event(mouse_button(SDL_EVENT_MOUSE_BUTTON_UP, Inside, Inside)));
+        EXPECT_FALSE(pressed);
+    }
+
+    TEST(ButtonTest, DisabledWhilePressedIgnoresRelease) {
+        auto button = make_button();
+        button.handle_event(mouse_button(SDL_EVENT_MOUSE_BUTTON_DOWN, Inside, Inside));
+        button.disable();
+        button.enable();
+        EXPECT_FALSE(button.handle_event(mouse_button(SDL_EVENT_MOUSE_BUTTON_UP, Inside, Inside)));
+    }
+
+    TEST(ButtonTest, ReEnabledButtonClicks) {
+        auto button = make_button();
+        button.disable();
+        button.enable();
+        button.handle_event(mouse_button(SDL_EVENT_MOUSE_BUTTON_DOWN, Inside, Inside));
+        EXPECT_TRUE(button.handle_event(mouse_button(SDL_EVENT_MOUSE_BUTTON_UP, Inside, Inside)));
+    }
 }
