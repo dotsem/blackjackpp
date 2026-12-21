@@ -24,6 +24,9 @@ jobs:
     name: Clang-Format & Clang-Tidy
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    defaults:
+      run:
+        shell: nix develop --command bash -e {0}
     steps:
       - name: Checkout Code
         uses: actions/checkout@v7
@@ -34,13 +37,8 @@ jobs:
           key: ${{ runner.os }}-ccache-lint
           restore-keys: ${{ runner.os }}-ccache-
 
-      - name: Install Toolchain & Dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y clang clang-format clang-tidy cmake ninja-build \
-            libx11-dev libxext-dev libxrandr-dev libxinerama-dev \
-            libxcursor-dev libxi-dev libxss-dev libwayland-dev libharfbuzz-dev \
-            libxkbcommon-dev libasound2-dev libpulse-dev libxtst-dev 
+      - name: Install Nix
+        uses: cachix/install-nix-action@v32
 
       - name: Check Formatting
         run: |
@@ -49,7 +47,6 @@ jobs:
       - name: Generate Compilation Database
         run: |
           cmake -B build -G Ninja \
-            -DCMAKE_CXX_COMPILER=clang++ \
             -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
             -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 
