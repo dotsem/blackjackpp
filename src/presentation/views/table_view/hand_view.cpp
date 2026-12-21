@@ -1,5 +1,6 @@
 #include "presentation/views/table_view/hand_view.hpp"
 #include <cstddef>
+#include <string>
 
 namespace presentation {
 

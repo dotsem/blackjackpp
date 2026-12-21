@@ -29,6 +29,8 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
 }
 
 void SDL_AppQuit(void* appstate, [[maybe_unused]] SDL_AppResult result) {
-    const std::unique_ptr<App> app(static_cast<App*>(appstate));
+    {
+        const std::unique_ptr<App> app(static_cast<App*>(appstate));
+    }
     TTF_Quit();
 }

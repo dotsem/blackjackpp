@@ -5,6 +5,7 @@
 #include "presentation/assets/card_sprite_sheet.hpp"
 #include "presentation/assets/font_manager.hpp"
 #include "presentation/views/table_view/hand_view.hpp"
+#include <string>
 #include <vector>
 
 namespace presentation {

@@ -1,6 +1,7 @@
 #include "presentation/views/table_view/round_overlay.hpp"
 #include "presentation/layout.hpp"
 #include <format>
+#include <string>
 
 namespace presentation {
 

@@ -5,6 +5,7 @@
 #include "presentation/components/text/text.hpp"
 #include <functional>
 #include <optional>
+#include <string>
 
 namespace presentation {
     class Button {

@@ -15,6 +15,7 @@ FetchContent_Declare(SDL3_ttf
   GIT_REPOSITORY https://github.com/libsdl-org/SDL_ttf.git
   GIT_TAG release-3.2.2
 )
+set(SDLTTF_VENDORED ON CACHE BOOL "" FORCE)
 
 FetchContent_Declare(
   googletest
@@ -23,11 +24,15 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(SDL3 SDL3_ttf googletest)
 
+add_library(warnings INTERFACE)
+target_compile_options(warnings INTERFACE -Wall -Wextra -Wpedantic -Werror)
+
 add_library(domain STATIC
     src/domain/game.cpp
 )
 
 target_include_directories(domain PUBLIC src)
+target_link_libraries(domain PRIVATE warnings)
 
 add_subdirectory(src/presentation)
 
@@ -35,7 +40,7 @@ add_executable(blackjack++ main.cpp src/app.cpp)
 
 target_include_directories(blackjack++ PRIVATE src)
 target_compile_definitions(blackjack++ PRIVATE SDL_MAIN_USE_CALLBACKS=1)
-target_link_libraries(blackjack++ PRIVATE presentation)
+target_link_libraries(blackjack++ PRIVATE presentation warnings)
 
 enable_testing()
 add_executable(unit_tests
@@ -52,7 +57,7 @@ add_executable(unit_tests
 )
 
 target_include_directories(unit_tests PRIVATE src)
-target_link_libraries(unit_tests PRIVATE domain presentation GTest::gtest_main)
+target_link_libraries(unit_tests PRIVATE domain presentation warnings GTest::gtest_main)
 
 include(GoogleTest)
 gtest_discover_tests(unit_tests)

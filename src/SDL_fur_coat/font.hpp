@@ -4,6 +4,7 @@
 #include "SDL_fur_coat/resource.hpp"
 #include <SDL3_ttf/SDL_ttf.h>
 #include <stdexcept>
+#include <string>
 
 namespace sdl {
     using FontHandle = UniqueResource<TTF_Font, TTF_CloseFont>;

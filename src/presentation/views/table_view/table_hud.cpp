@@ -2,6 +2,7 @@
 #include "presentation/color.hpp"
 #include "presentation/layout.hpp"
 #include <format>
+#include <string>
 
 namespace presentation {
 
