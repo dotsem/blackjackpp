@@ -21,7 +21,7 @@ namespace presentation {
         std::size_t active_hand{ 0 };
         int chips{ 0 };
         int total_bet{ 0 };
-        std::optional<domain::RoundSummary> round_summary;
+        std::optional<domain::RoundSummary> round_summary{};
     };
 
     [[nodiscard]] TableDisplay apply(TableDisplay display, const domain::GameEvent& event);
