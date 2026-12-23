@@ -21,6 +21,8 @@ FetchContent_Declare(
   googletest
   GIT_REPOSITORY https://github.com/google/googletest.git
   GIT_TAG v1.18.0
+  # gtest headers get -isystem, so gcc's -Wsign-compare inside EXPECT_EQ doesn't trip our -Werror
+  SYSTEM
 )
 FetchContent_MakeAvailable(SDL3 SDL3_ttf googletest)
 
@@ -54,6 +56,7 @@ add_executable(unit_tests
     src/domain/game_actions_test.cpp
     src/domain/game_outcome_test.cpp
     src/presentation/components/button/button_test.cpp
+    src/presentation/views/table_view/table_display_test.cpp
 )
 
 target_include_directories(unit_tests PRIVATE src)

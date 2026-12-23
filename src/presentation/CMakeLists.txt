@@ -1,5 +1,6 @@
 add_library(presentation STATIC
     views/table_view/table_view.cpp
+    views/table_view/table_display.cpp
     views/table_view/table_background.cpp
     views/table_view/hand_view.cpp
     views/table_view/table_hud.cpp
