@@ -12,3 +12,4 @@ add_library(presentation STATIC
 
 target_include_directories(presentation PUBLIC ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(presentation PUBLIC domain SDL3::SDL3 SDL3_ttf::SDL3_ttf)
+target_link_libraries(presentation PRIVATE warnings)

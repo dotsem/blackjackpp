@@ -21,37 +21,42 @@ permissions:
 
 jobs:
   build-and-test:
-    name: Ubuntu Build & Unit Tests
+    name: Build & Unit Tests (${{ matrix.compiler }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: clang
+            shell: default
+          - compiler: gcc
+            shell: gcc
+    defaults:
+      run:
+        # the devshell's stdenv exports CC/CXX, so cmake picks the matching compiler
+        shell: nix develop .#${{ matrix.shell }} --command bash -e {0}
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup ccache
-        uses: hendrikmuhs/ccache-action@v1.2
+        uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
         with:
-          key: ${{ runner.os }}-ccache-build
-          restore-keys: ${{ runner.os }}-ccache-
+          key: ${{ runner.os }}-ccache-build-${{ matrix.compiler }}
+          restore-keys: ${{ runner.os }}-ccache-build-${{ matrix.compiler }}
 
-      - name: Install Dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            cmake ninja-build g++-14 \
-            libx11-dev libxext-dev libxrandr-dev libxinerama-dev \
-            libxcursor-dev libxi-dev libxss-dev libwayland-dev libharfbuzz-dev \
-            libxkbcommon-dev libasound2-dev libpulse-dev libxtst-dev 
+      - name: Install Nix
+        uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
 
       - name: Configure CMake
-        env:
-          CXX: g++-14
         run: |
           cmake -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Debug \
             -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
-            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
-            -DCMAKE_CXX_FLAGS="-Wall -Wextra -Wpedantic -Werror"
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache
 
       - name: Build All Targets
         run: cmake --build build
