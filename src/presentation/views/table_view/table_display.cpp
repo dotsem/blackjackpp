@@ -7,6 +7,7 @@ namespace presentation {
 
     namespace {
         struct ApplyEvent {
+            // NOLINTNEXTLINE(cppcoreguidelines-avoid-const-or-ref-data-members): temporary visitor that is never assigned, the reference only guarantees non-null
             TableDisplay& display;
 
             void operator()(const domain::GameStateChangedEvent& e) const {
