@@ -21,6 +21,8 @@ FetchContent_Declare(
   googletest
   GIT_REPOSITORY https://github.com/google/googletest.git
   GIT_TAG v1.18.0
+  # gtest headers get -isystem, so gcc's -Wsign-compare inside EXPECT_EQ doesn't trip our -Werror
+  SYSTEM
 )
 FetchContent_MakeAvailable(SDL3 SDL3_ttf googletest)
 

@@ -16,7 +16,7 @@ namespace presentation {
 
     struct TableDisplay {
         domain::GameState state{ domain::GameState::WaitingForBets };
-        domain::Hand dealer;
+        domain::Hand dealer{};
         std::vector<domain::PlayerHand> hands{ domain::PlayerHand{} };
         std::size_t active_hand{ 0 };
         int chips{ 0 };
