@@ -34,6 +34,7 @@
                 # SDL3 refuses to configure on linux without at least one video backend
                 ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
                   pkgs.libx11
+                  pkgs.libxcb
                   pkgs.libxext
                   pkgs.libxrandr
                   pkgs.libxinerama
