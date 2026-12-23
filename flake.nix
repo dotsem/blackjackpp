@@ -1,5 +1,5 @@
 {
-  description = "blackjack++ dev shell with a pinned LLVM toolchain";
+  description = "blackjack++ dev shells with pinned LLVM and GCC toolchains";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -19,37 +19,43 @@
         pkgs:
         let
           llvm = pkgs.llvmPackages_21;
+          mkDevShell =
+            stdenv: extraPackages:
+            pkgs.mkShell.override { inherit stdenv; } {
+              packages =
+                extraPackages
+                ++ [
+                  pkgs.cmake
+                  pkgs.ninja
+                  pkgs.ccache
+                  pkgs.just
+                  pkgs.pkg-config
+                ]
+                # SDL3 refuses to configure on linux without at least one video backend
+                ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+                  pkgs.libx11
+                  pkgs.libxext
+                  pkgs.libxrandr
+                  pkgs.libxinerama
+                  pkgs.libxcursor
+                  pkgs.libxi
+                  pkgs.libxscrnsaver
+                  pkgs.libxtst
+                  pkgs.wayland
+                  pkgs.wayland-scanner
+                  pkgs.libxkbcommon
+                  pkgs.alsa-lib
+                  pkgs.libpulseaudio
+                ];
+            };
         in
         {
-          # clang, clang-tidy and clang-format must share one LLVM major, or lint and format results drift
-          default = pkgs.mkShell.override { stdenv = llvm.stdenv; } {
-            packages =
-              [
-                # clang-tools first: its wrapped clang-tidy knows the nix include paths
-                llvm.clang-tools
-                pkgs.cmake
-                pkgs.ninja
-                pkgs.ccache
-                pkgs.just
-                pkgs.pkg-config
-              ]
-              # SDL3 refuses to configure on linux without at least one video backend
-              ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
-                pkgs.libx11
-                pkgs.libxext
-                pkgs.libxrandr
-                pkgs.libxinerama
-                pkgs.libxcursor
-                pkgs.libxi
-                pkgs.libxscrnsaver
-                pkgs.libxtst
-                pkgs.wayland
-                pkgs.wayland-scanner
-                pkgs.libxkbcommon
-                pkgs.alsa-lib
-                pkgs.libpulseaudio
-              ];
-          };
+          # clang, clang-tidy and clang-format must share one LLVM major, or lint and format results drift.
+          # clang-tools goes first: its wrapped clang-tidy knows the nix include paths.
+          default = mkDevShell llvm.stdenv [ llvm.clang-tools ];
+
+          # second compiler for CI: gcc warns about things clang lets through, e.g. -Wmissing-field-initializers on designated initializers
+          gcc = mkDevShell pkgs.gcc14Stdenv [ ];
         }
       );
     };
