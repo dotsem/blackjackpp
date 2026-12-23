@@ -20,7 +20,7 @@ namespace domain {
     };
 
     struct PlayerHand {
-        Hand hand;
+        Hand hand{};
         int bet{ 0 };
         bool stand{ false };
         bool is_from_split{ false };
