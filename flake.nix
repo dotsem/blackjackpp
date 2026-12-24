@@ -29,6 +29,7 @@
                   pkgs.ninja
                   pkgs.ccache
                   pkgs.just
+                  pkgs.lefthook
                   pkgs.pkg-config
                 ]
                 # SDL3 refuses to configure on linux without at least one video backend

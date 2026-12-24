@@ -85,7 +85,8 @@ If the Microsoft C/C++ extension (`ms-vscode.cpptools`) is installed, disable it
 
 ## Git hooks
 
-[.lefthook.yaml](.lefthook.yaml) runs clang-format and clang-tidy on staged files before each commit. [lefthook](https://github.com/evilmartians/lefthook) is not in the dev shell; install it separately, then:
+[.lefthook.yaml](.lefthook.yaml) runs clang-format and clang-tidy on staged files before each commit. [lefthook](https://github.com/evilmartians/lefthook) comes with the dev shell.
+It is enabled on running `just setup`. You can also set it up manually:
 
 ```sh
 lefthook install
