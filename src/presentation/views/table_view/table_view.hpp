@@ -4,6 +4,7 @@
 #include "presentation/assets/card_sprite_sheet.hpp"
 #include "presentation/assets/font_manager.hpp"
 #include "presentation/assets/texture_manager.hpp"
+#include "presentation/cursor_manager.hpp"
 #include "presentation/views/table_view/bet_controls.hpp"
 #include "presentation/views/table_view/hand_view.hpp"
 #include "presentation/views/table_view/player_hand_view.hpp"
@@ -21,7 +22,7 @@ namespace presentation {
     public:
         static constexpr float CARD_SCALE = 4.0F;
 
-        TableView(SDL_Renderer* renderer, TextureManager& textures, FontManager& fonts, domain::Game* game);
+        TableView(SDL_Renderer* renderer, TextureManager& textures, FontManager& fonts, CursorManager& cursors, domain::Game* game);
         ~TableView() override = default;
 
         TableView(const TableView&) = delete;

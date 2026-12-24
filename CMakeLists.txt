@@ -55,6 +55,7 @@ add_executable(unit_tests
     src/domain/game_event_test.cpp
     src/domain/game_actions_test.cpp
     src/domain/game_outcome_test.cpp
+    src/presentation/cursor_manager_test.cpp
     src/presentation/components/button/button_test.cpp
     src/presentation/views/table_view/table_display_test.cpp
 )
@@ -63,4 +64,4 @@ target_include_directories(unit_tests PRIVATE src)
 target_link_libraries(unit_tests PRIVATE domain presentation warnings GTest::gtest_main)
 
 include(GoogleTest)
-gtest_discover_tests(unit_tests)
+gtest_discover_tests(unit_tests WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})

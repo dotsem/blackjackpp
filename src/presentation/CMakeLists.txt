@@ -7,6 +7,7 @@ add_library(presentation STATIC
     views/table_view/bet_controls.cpp
     views/table_view/round_overlay.cpp
     assets/texture_manager.cpp
+    cursor_manager.cpp
     components/text/text.cpp
     components/button/button.cpp
 )

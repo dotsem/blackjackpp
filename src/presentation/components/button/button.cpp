@@ -1,7 +1,6 @@
 
 
 #include "button.hpp"
-#include "SDL3/SDL_mouse.h"
 #include "SDL3/SDL_rect.h"
 #include "SDL3/SDL_render.h"
 #include "SDL_fur_coat/cursor.hpp"
@@ -15,17 +14,8 @@ namespace presentation {
             const bool hovered = SDL_PointInRectFloat(&mouse, &rect_);
             if (hovered != is_hovered_) {
                 is_hovered_ = hovered;
-                if (is_hovered_) {
-                    if (is_disabled_) {
-                        SDL_SetCursor(disabled_cursor_.get());
-                    } else {
-                        SDL_SetCursor(pointer_cursor_.get());
-                        if (on_hover_) {
-                            on_hover_();
-                        }
-                    }
-                } else {
-                    SDL_SetCursor(SDL_GetDefaultCursor());
+                if (is_hovered_ && !is_disabled_ && on_hover_) {
+                    on_hover_();
                 }
             }
             return false;
@@ -53,6 +43,10 @@ namespace presentation {
     }
 
     void Button::render() const {
+        if (is_hovered_) {
+            cursors_->request(is_disabled_ ? sdl::CursorType::No : sdl::CursorType::Pointer);
+        }
+
         const color::Color color_ = current_color();
 
         SDL_SetRenderDrawColor(renderer_, color_.r, color_.g, color_.b, color_.a);

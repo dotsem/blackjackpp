@@ -9,7 +9,7 @@
 
 namespace presentation {
 
-    TableView::TableView(SDL_Renderer* renderer, TextureManager& textures, FontManager& fonts, domain::Game* game)
+    TableView::TableView(SDL_Renderer* renderer, TextureManager& textures, FontManager& fonts, CursorManager& cursors, domain::Game* game)
         : renderer_(renderer)
         // , textures_(&textures)
         // , fonts_(&fonts)
@@ -19,7 +19,7 @@ namespace presentation {
         , dealer_hand_view_(renderer_, fonts, card_sprites_, ScorePlacement::Below)
         , player_hand_view_(renderer_, fonts, card_sprites_)
         , table_hud_(renderer_, fonts)
-        , bet_controls_(renderer_, fonts)
+        , bet_controls_(renderer_, fonts, cursors)
         , round_overlay_(renderer_, fonts) {
         card_sprites_.set_scale(CARD_SCALE);
         display_.state = game_->state();
@@ -34,7 +34,8 @@ namespace presentation {
         if (event.type == SDL_EVENT_KEY_DOWN) {
             return handle_key_down(event.key.key);
         }
-        if (game_->state() == domain::GameState::WaitingForBets) {
+        // motion always goes through: hidden buttons would otherwise return with a stale hover state
+        if (event.type == SDL_EVENT_MOUSE_MOTION || game_->state() == domain::GameState::WaitingForBets) {
             if (const auto action = bet_controls_.handle_event(event)) {
                 apply_bet_action(*action);
             }
