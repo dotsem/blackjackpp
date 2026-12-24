@@ -12,6 +12,7 @@
 namespace presentation {
 
     inline constexpr int MinBet = 50;
+    inline constexpr int MaxBet = 10000;
     inline constexpr int BetStep = 25;
 
     struct TableDisplay {

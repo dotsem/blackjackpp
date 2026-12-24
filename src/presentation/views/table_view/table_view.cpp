@@ -109,7 +109,7 @@ namespace presentation {
 
     bool TableView::can_adjust_bet(int delta) const {
         const int new_bet = temp_bet_amount_ + delta;
-        return new_bet >= MinBet && game_->can_place_bet(new_bet);
+        return new_bet >= MinBet && new_bet <= MaxBet && game_->can_place_bet(new_bet);
     }
 
     void TableView::refresh_bet_controls() {
