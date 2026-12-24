@@ -1,8 +1,8 @@
 #pragma once
 
-#include "SDL_fur_coat/cursor.hpp"
 #include "presentation/color.hpp"
 #include "presentation/components/text/text.hpp"
+#include "presentation/cursor_manager.hpp"
 #include <functional>
 #include <optional>
 #include <string>
@@ -13,8 +13,9 @@ namespace presentation {
     public:
         using Callback = std::function<void()>;
 
-        Button(SDL_Renderer* renderer, SDL_FRect rect, color::Color bg_color)
+        Button(SDL_Renderer* renderer, CursorManager& cursors, SDL_FRect rect, color::Color bg_color)
             : renderer_(renderer)
+            , cursors_(&cursors)
             , rect_(rect)
             , bg_color_(bg_color)
             , hover_color_(bg_color_.darken(0.2F)) {
@@ -109,9 +110,6 @@ namespace presentation {
         Self&& disable(this Self&& self) {
             self.is_disabled_ = true;
             self.is_pressed_ = false;
-            if (self.is_hovered_) {
-                SDL_SetCursor(self.disabled_cursor_.get());
-            }
             return std::forward<Self>(self);
         }
 
@@ -126,6 +124,7 @@ namespace presentation {
 
     private:
         SDL_Renderer* renderer_;
+        CursorManager* cursors_;
         SDL_FRect rect_;
         color::Color bg_color_;
         color::Color hover_color_;
@@ -136,9 +135,6 @@ namespace presentation {
 
         Callback on_hover_;
         Callback on_press_;
-
-        sdl::Cursor pointer_cursor_{ sdl::CursorType::Pointer };
-        sdl::Cursor disabled_cursor_{ sdl::CursorType::No };
 
         [[nodiscard]] color::Color current_color() const;
     };

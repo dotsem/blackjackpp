@@ -2,6 +2,7 @@
 
 #include "presentation/assets/font_manager.hpp"
 #include "presentation/components/button/button.hpp"
+#include "presentation/cursor_manager.hpp"
 #include <SDL3/SDL_render.h>
 #include <cstdint>
 #include <optional>
@@ -16,7 +17,7 @@ namespace presentation {
 
     class BetControls {
     public:
-        BetControls(SDL_Renderer* renderer, FontManager& fonts);
+        BetControls(SDL_Renderer* renderer, FontManager& fonts, CursorManager& cursors);
 
         /// Returns the action of the button the event clicked, if any.
         std::optional<BetAction> handle_event(const SDL_Event& event);

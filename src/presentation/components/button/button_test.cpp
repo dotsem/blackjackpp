@@ -1,16 +1,31 @@
 #include "presentation/components/button/button.hpp"
+#include "presentation/cursor_manager.hpp"
 #include <SDL3/SDL_events.h>
 #include <gtest/gtest.h>
 
 namespace {
     using presentation::Button;
+    using presentation::CursorManager;
+    using sdl::CursorType;
 
     constexpr SDL_FRect Rect{ .x = 10.0F, .y = 10.0F, .w = 100.0F, .h = 50.0F };
     constexpr float Inside = 50.0F;
     constexpr float Outside = 500.0F;
 
+    Button make_button(CursorManager& cursors) {
+        return { nullptr, cursors, Rect, presentation::color::Color{ 0, 0, 0, 255 } };
+    }
+
+    // for tests that don't look at the cursor
     Button make_button() {
-        return { nullptr, Rect, presentation::color::Color{ 0, 0, 0, 255 } };
+        static CursorManager ignored;
+        return make_button(ignored);
+    }
+
+    CursorType cursor_after_frame(CursorManager& cursors, const Button& button) {
+        cursors.begin_frame();
+        button.render();
+        return cursors.requested();
     }
 
     SDL_Event mouse_button(SDL_EventType type, float x, float y) {
@@ -89,5 +104,37 @@ namespace {
         button.enable();
         button.handle_event(mouse_button(SDL_EVENT_MOUSE_BUTTON_DOWN, Inside, Inside));
         EXPECT_TRUE(button.handle_event(mouse_button(SDL_EVENT_MOUSE_BUTTON_UP, Inside, Inside)));
+    }
+
+    TEST(ButtonCursorTest, NotHoveredKeepsDefault) {
+        CursorManager cursors;
+        auto button = make_button(cursors);
+        EXPECT_EQ(cursor_after_frame(cursors, button), CursorType::Default);
+    }
+
+    TEST(ButtonCursorTest, HoverRequestsPointerEveryFrame) {
+        CursorManager cursors;
+        auto button = make_button(cursors);
+        button.handle_event(mouse_motion(Inside, Inside));
+        EXPECT_EQ(cursor_after_frame(cursors, button), CursorType::Pointer);
+        EXPECT_EQ(cursor_after_frame(cursors, button), CursorType::Pointer);
+    }
+
+    TEST(ButtonCursorTest, LeavingRestoresDefault) {
+        CursorManager cursors;
+        auto button = make_button(cursors);
+        button.handle_event(mouse_motion(Inside, Inside));
+        button.handle_event(mouse_motion(Outside, Outside));
+        EXPECT_EQ(cursor_after_frame(cursors, button), CursorType::Default);
+    }
+
+    TEST(ButtonCursorTest, FollowsDisableAndEnableWhileHovered) {
+        CursorManager cursors;
+        auto button = make_button(cursors);
+        button.handle_event(mouse_motion(Inside, Inside));
+        button.disable();
+        EXPECT_EQ(cursor_after_frame(cursors, button), CursorType::No);
+        button.enable();
+        EXPECT_EQ(cursor_after_frame(cursors, button), CursorType::Pointer);
     }
 }

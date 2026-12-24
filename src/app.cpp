@@ -14,7 +14,7 @@ App::App(std::string_view title, int width, int height)
     , renderer_(window_.get())
     , textures_(renderer_.get())
     , fonts_("assets/fonts/kenney-high-square.ttf")
-    , current_view_(new presentation::TableView(renderer_.get(), textures_, fonts_, &game_))
+    , current_view_(new presentation::TableView(renderer_.get(), textures_, fonts_, cursors_, &game_))
     , last_ticks_(SDL_GetTicksNS()) {
     SDL_SetRenderLogicalPresentation(renderer_.get(), width, height, SDL_LOGICAL_PRESENTATION_LETTERBOX);
     if (!SDL_SetRenderVSync(renderer_.get(), 1)) {
@@ -42,5 +42,8 @@ SDL_AppResult App::tick() {
     [[maybe_unused]] const auto dt = static_cast<float>(now - last_ticks_) / 1'000'000'000.0F;
     last_ticks_ = now;
 
-    return current_view_->tick(dt);
+    cursors_.begin_frame();
+    const auto result = current_view_->tick(dt);
+    cursors_.apply();
+    return result;
 }
