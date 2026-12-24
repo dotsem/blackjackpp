@@ -28,4 +28,4 @@ lint-fix:
     git ls-files '*.cpp' | grep -v '_test.cpp' | xargs clang-tidy -p build --fix --fix-errors
 
 clean: 
-    rm -rf build
+    rm -rf build .cache
