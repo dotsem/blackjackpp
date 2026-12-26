@@ -104,16 +104,10 @@ namespace domain {
 
         [[nodiscard]] bool has_visible_cards() const noexcept {
             return std::ranges::any_of(cards_, &DealtCard::is_face_up);
-            // for (const auto& entry : cards_) {
-            //     if (entry.is_face_up) {
-            //         return true;
-            //     }
-            // }
-            // return false;
         }
 
         [[nodiscard]] bool has_hidden_cards() const noexcept {
-            return !std::ranges::any_of(cards_, &DealtCard::is_face_up);
+            return !std::ranges::all_of(cards_, &DealtCard::is_face_up);
         }
 
         [[nodiscard]] bool is_busted() const noexcept {
