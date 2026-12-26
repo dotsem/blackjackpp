@@ -29,36 +29,38 @@ namespace presentation {
             } {
         }
 
-        [[nodiscard]] const sdl::Font& get(FontSize size) const noexcept {
-            return fonts_.at(static_cast<std::uint8_t>(size));
+        template<FontSize Size>
+        [[nodiscard]] const sdl::Font& get() const noexcept {
+            return std::get<static_cast<std::size_t>(Size)>(fonts_);
         }
 
-        [[nodiscard]] sdl::Font& get(FontSize size) noexcept {
-            return fonts_.at(static_cast<std::uint8_t>(size));
+        template<FontSize Size>
+        [[nodiscard]] sdl::Font& get() noexcept {
+            return std::get<static_cast<std::size_t>(Size)>(fonts_);
         }
 
         [[nodiscard]] const sdl::Font& xs() const noexcept {
-            return get(FontSize::xs);
+            return get<FontSize::xs>();
         }
 
         [[nodiscard]] const sdl::Font& sm() const noexcept {
-            return get(FontSize::sm);
+            return get<FontSize::sm>();
         }
 
         [[nodiscard]] const sdl::Font& md() const noexcept {
-            return get(FontSize::md);
+            return get<FontSize::md>();
         }
 
         [[nodiscard]] const sdl::Font& lg() const noexcept {
-            return get(FontSize::lg);
+            return get<FontSize::lg>();
         }
 
         [[nodiscard]] const sdl::Font& xl() const noexcept {
-            return get(FontSize::xl);
+            return get<FontSize::xl>();
         }
 
         [[nodiscard]] const sdl::Font& xxl() const noexcept {
-            return get(FontSize::xxl);
+            return get<FontSize::xxl>();
         }
 
     private:
