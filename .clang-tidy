@@ -14,5 +14,6 @@ Checks: >
   -readability-magic-numbers
 
 WarningsAsErrors: ''
-HeaderFilterRegex: '^(?!.*(_deps|_test)).*src/.*'
+HeaderFilterRegex: 'src/.*'
+ExcludeHeaderFilterRegex: '.*(_deps|_test).*'
 FormatStyle: file

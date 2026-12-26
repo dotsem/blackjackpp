@@ -12,3 +12,4 @@ Diagnostics:
   ClangTidy:
     Remove:
       - "*"
+  Suppress: pragma-once-outside-header
