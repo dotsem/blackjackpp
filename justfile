@@ -24,7 +24,13 @@ fmt:
     git ls-files '*.cpp' '*.hpp' | xargs clang-format -i
 
 lint:
-    git ls-files '*.cpp' | grep -v '_test.cpp' | xargs clang-tidy -p build
+    #!/usr/bin/env bash
+    set -o pipefail
+    # clang-tidy-sarif skips paths containing '+' and drops check names, so strip the root and copy the name into the message
+    git ls-files '*.cpp' | grep -v '_test.cpp' | xargs clang-tidy -p build --quiet \
+        | sed -e "s|^$PWD/||" -e 's/ \[\([^]]*\)\]$/ (\1)&/' \
+        | clang-tidy-sarif | sarif-fmt
+
 lint-fix:
     git ls-files '*.cpp' | grep -v '_test.cpp' | xargs clang-tidy -p build --fix --fix-errors
 

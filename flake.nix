@@ -54,7 +54,7 @@
         {
           # clang, clang-tidy and clang-format must share one LLVM major, or lint and format results drift.
           # clang-tools goes first: its wrapped clang-tidy knows the nix include paths.
-          default = mkDevShell llvm.stdenv [ llvm.clang-tools ];
+          default = mkDevShell llvm.stdenv [ llvm.clang-tools pkgs.clang-tidy-sarif pkgs.sarif-fmt ];
 
           # second compiler for CI: gcc warns about things clang lets through, e.g. -Wmissing-field-initializers on designated initializers
           gcc = mkDevShell pkgs.gcc14Stdenv [ ];
