@@ -1,8 +1,13 @@
 #pragma once
 
 #include "card.hpp"
+#include <algorithm>
 #include <stdexcept>
 #include <vector>
+
+namespace {
+    const int ace_subtract_value = 10;
+}
 
 namespace domain {
 
@@ -58,15 +63,15 @@ namespace domain {
                     ++ace_count;
                 }
             }
-            while (total > 21 && ace_count > 0) {
-                total -= 10;
+            while (total > blackjack_num && ace_count > 0) {
+                total -= ace_subtract_value;
                 --ace_count;
             }
             return total;
         };
 
         [[nodiscard]] bool is_blackjack() const noexcept {
-            return cards_.size() == 2 && value() == 21;
+            return cards_.size() == 2 && value() == blackjack_num;
         }
 
         [[nodiscard]] bool is_soft() const noexcept {
@@ -81,8 +86,8 @@ namespace domain {
                     ++ace_count;
                 }
             }
-            while (total > 21 && ace_count > 0) {
-                total -= 10;
+            while (total > blackjack_num && ace_count > 0) {
+                total -= ace_subtract_value;
                 --ace_count;
             }
             // if any Ace is still counted as 11, the hand is soft
@@ -98,25 +103,21 @@ namespace domain {
         }
 
         [[nodiscard]] bool has_visible_cards() const noexcept {
-            for (const auto& entry : cards_) {
-                if (entry.is_face_up) {
-                    return true;
-                }
-            }
-            return false;
+            return std::ranges::any_of(cards_, &DealtCard::is_face_up);
+            // for (const auto& entry : cards_) {
+            //     if (entry.is_face_up) {
+            //         return true;
+            //     }
+            // }
+            // return false;
         }
 
         [[nodiscard]] bool has_hidden_cards() const noexcept {
-            for (const auto& entry : cards_) {
-                if (!entry.is_face_up) {
-                    return true;
-                }
-            }
-            return false;
+            return !std::ranges::any_of(cards_, &DealtCard::is_face_up);
         }
 
         [[nodiscard]] bool is_busted() const noexcept {
-            return value() > 21;
+            return value() > blackjack_num;
         }
 
     private:

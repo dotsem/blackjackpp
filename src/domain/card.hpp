@@ -8,6 +8,8 @@ namespace {
 }
 
 namespace domain {
+    constexpr int blackjack_num = 21;
+
     //! keep this order, as the spritesheet depends on it
     enum class Suit : std::uint8_t {
         Hearts = 0,
