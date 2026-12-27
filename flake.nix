@@ -22,6 +22,12 @@
           mkDevShell =
             stdenv: extraPackages:
             pkgs.mkShell.override { inherit stdenv; } {
+              # prebuilt, so cmake skips fetching and compiling them
+              buildInputs = [
+                pkgs.sdl3
+                pkgs.sdl3-ttf
+                pkgs.gtest
+              ];
               packages =
                 extraPackages
                 ++ [
@@ -32,7 +38,7 @@
                   pkgs.lefthook
                   pkgs.pkg-config
                 ]
-                # SDL3 refuses to configure on linux without at least one video backend
+                # only for the from-source fallback: SDL3 refuses to configure on linux without at least one video backend
                 ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
                   pkgs.libx11
                   pkgs.libxcb
