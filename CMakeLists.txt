@@ -6,14 +6,17 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
 include(FetchContent)
+# FIND_PACKAGE_ARGS: the nix shell provides prebuilt packages, so GIT_TAG only applies when none is installed
 FetchContent_Declare(SDL3
   GIT_REPOSITORY https://github.com/libsdl-org/SDL
   GIT_TAG release-3.4.22
+  FIND_PACKAGE_ARGS
 )
 
 FetchContent_Declare(SDL3_ttf
   GIT_REPOSITORY https://github.com/libsdl-org/SDL_ttf.git
   GIT_TAG release-3.2.2
+  FIND_PACKAGE_ARGS
 )
 set(SDLTTF_VENDORED ON CACHE BOOL "" FORCE)
 
@@ -23,6 +26,7 @@ FetchContent_Declare(
   GIT_TAG v1.18.0
   # gtest headers get -isystem, so gcc's -Wsign-compare inside EXPECT_EQ doesn't trip our -Werror
   SYSTEM
+  FIND_PACKAGE_ARGS NAMES GTest
 )
 FetchContent_MakeAvailable(SDL3 SDL3_ttf googletest)
 

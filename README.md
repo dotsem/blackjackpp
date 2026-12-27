@@ -9,7 +9,7 @@ A blackjack game in C++23 with SDL3.
 
 Everything else (compilers, CMake, Ninja, ccache, just, clang-tidy, clang-format, and the X11/Wayland/audio libraries SDL3 needs on Linux) comes from the dev shell in [flake.nix](flake.nix). Do not use a system compiler: CI only builds with the toolchains pinned there, and different compilers emit different warnings (the build uses `-Werror`).
 
-SDL3, SDL3_ttf and GoogleTest are fetched by CMake on the first configure.
+SDL3, SDL3_ttf and GoogleTest also come prebuilt from the dev shell. If CMake can't find them, it fetches and builds the versions tagged in [CMakeLists.txt](CMakeLists.txt) instead.
 
 ## Dev shells
 
