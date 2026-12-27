@@ -27,12 +27,13 @@ lint:
     #!/usr/bin/env bash
     set -o pipefail
     # clang-tidy-sarif skips paths containing '+' and drops check names, so strip the root and copy the name into the message
-    git ls-files '*.cpp' | grep -v '_test.cpp' | xargs clang-tidy -p build --quiet \
+    git ls-files '*.cpp' | grep -v '_test.cpp' | xargs -n 1 -P "$(nproc)" clang-tidy -p build --quiet \
         | sed -e "s|^$PWD/||" -e 's/ \[\([^]]*\)\]$/ (\1)&/' \
         | clang-tidy-sarif | sarif-fmt
 
+# run-clang-tidy applies fixes once at the end, parallel --fix processes would corrupt shared headers
 lint-fix:
-    git ls-files '*.cpp' | grep -v '_test.cpp' | xargs clang-tidy -p build --fix --fix-errors
+    run-clang-tidy -p build -quiet -fix '^(?!.*(_deps/|_test\.cpp)).*\.cpp$'
 
 clean: 
     rm -rf build .cache

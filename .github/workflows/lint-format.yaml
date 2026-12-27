@@ -31,12 +31,6 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v7
 
-      - name: Setup ccache
-        uses: hendrikmuhs/ccache-action@v1.2
-        with:
-          key: ${{ runner.os }}-ccache-lint
-          restore-keys: ${{ runner.os }}-ccache-
-
       - name: Install Nix
         uses: cachix/install-nix-action@v32
 
@@ -47,9 +41,8 @@ jobs:
       - name: Generate Compilation Database
         run: |
           cmake -B build -G Ninja \
-            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
             -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 
       - name: Run Clang-Tidy
         run: |
-          git ls-files -z '*.cpp' | grep -zv '_test.cpp' | xargs -0 -r clang-tidy -p build --warnings-as-errors='*'
+          git ls-files -z '*.cpp' | grep -zv '_test.cpp' | xargs -0 -r -n 1 -P "$(nproc)" clang-tidy -p build --warnings-as-errors='*'
